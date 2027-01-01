@@ -166,7 +166,7 @@ psql -d teste -f supabase/tests/mock-supabase.sql -f supabase/schema.sql -f supa
 - SEO: `robots.txt`, `sitemap.xml`, `canonical`, `og:image` absoluto em 1200 × 630, JSON-LD com `url`, `telephone`, `image` e `postalCode`, página 404.
 - LGPD:
   - registrar o consentimento com data e versão da política;
-  - CPF opcional;
+  - ~~CPF opcional~~ — feito em 01/01/2027 por decisão do usuário (cadastro e "Meus dados" só conferem o CPF quando preenchido; o banco já aceitava vazio);
   - informar a região do Supabase e o uso do Google Fonts (ou eliminá-lo).
 - Bibliotecas de CDN com SRI ou cópias locais; testes incluídos no repositório e CI.
 
