@@ -1103,7 +1103,7 @@ const ax=document.querySelector(".ax");
 if(ax){
   const tr=ax.querySelector(".ax-trilho"),cards=[...tr.querySelectorAll(".nc")],pains=[...ax.querySelectorAll(".np")],cont=ax.querySelector(".ax-cont b"),bar=ax.querySelector(".ax-bar");
   cards.forEach((c,i)=>c.style.setProperty("--n",i));
-  const passoX=()=>cards[0].offsetWidth+16;
+  const passoX=()=>cards[0].offsetWidth+(parseFloat(getComputedStyle(tr).columnGap)||16);
   function atual(){const fim=tr.scrollLeft+tr.clientWidth>=tr.scrollWidth-4;const i=Math.min(cards.length-1,Math.round(tr.scrollLeft/passoX()));const n=fim?cards.length:i+1;
     cont.textContent=String(n).padStart(2,"0");bar.style.setProperty("--p",(n/cards.length*100)+"%");}
   /* Ao trocar de cartão (deslizar, setas ou roda do mouse), o quadro de baixo acompanha a área em destaque */
