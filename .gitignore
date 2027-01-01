@@ -5,3 +5,6 @@ axe.json
 *.png
 !src/assets/*.png
 .DS_Store
+
+# Gerado pelo build.py (a publicação gera de novo a cada envio)
+dist/

@@ -45,7 +45,7 @@ supabase/
 tests/e2e/            Playwright (Python): e2e, axe (WCAG), teclado, XSS, INP, SEO
 docs/                 fase2-arquitetura.md, fase4-verificacao.md
 build.py              gera dist/ (não editar dist/ manualmente)
-dist/                 artifact.html (prévia em arquivo único) e barrada-site/ (hospedagem)
+dist/                 gerado pelo build, fora do repositório desde 01/01/2027: artifact.html (prévia) e barrada-site/ (hospedagem)
 ```
 
 ## Comandos
