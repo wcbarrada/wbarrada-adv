@@ -139,3 +139,16 @@ select pg_temp.t('Admin lê motivos pela função','select count(motivo)::text f
 select pg_temp.t('Admin cria bloqueio','with u as (insert into bloqueios(data,motivo) values(''2030-01-02'',''interno'') returning 1) select count(*)::text from u','1');
 select pg_temp.t('Admin remove bloqueio','with u as (delete from bloqueios where data=''2030-01-02'' returning 1) select count(*)::text from u','1');
 reset role;
+-- EXECUTE das funções (2027-01-01): o visitante só chama horarios_ocupados
+set role anon; set request.jwt.sub='';
+select pg_temp.t('anon sem permissão em criar_agendamento','select (criar_agendamento(''campos'',(select t from s),''a'',''b'',''c'',''pix'')).protocolo','ERRO: permission denied%');
+select pg_temp.t('anon sem permissão em cancelar_agendamento','select (cancelar_agendamento(gen_random_uuid())).protocolo','ERRO: permission denied%');
+select pg_temp.t('anon sem permissão em anexar_comprovante','select (anexar_comprovante(gen_random_uuid(),''x/y'')).protocolo','ERRO: permission denied%');
+select pg_temp.t('anon sem permissão em is_admin','select is_admin()::text','ERRO: permission denied%');
+select pg_temp.t('anon sem permissão em handle_new_user','select has_function_privilege(''anon'',''public.handle_new_user()'',''execute'')::text','false');
+select pg_temp.t('anon continua lendo horários ocupados','select count(*)::text from horarios_ocupados(now(),now()+interval ''1 day'')','%');
+reset role;
+set role authenticated; set request.jwt.sub='22222222-2222-2222-2222-222222222222';
+select pg_temp.t('cliente continua chamando is_admin','select is_admin()::text','false');
+select pg_temp.t('cliente sem permissão em handle_new_user','select has_function_privilege(''authenticated'',''public.handle_new_user()'',''execute'')::text','false');
+reset role;
