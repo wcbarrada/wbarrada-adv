@@ -46,6 +46,7 @@ supabase/
 tests/e2e/            Playwright (Python): e2e, axe (WCAG), teclado, XSS, INP, SEO
 docs/                 fase2-arquitetura.md, fase4-verificacao.md
 build.py              gera dist/ (não editar dist/ manualmente)
+paginas.py            gera as páginas por assunto (/assuntos/<slug>/) a partir do body.html; chamado pelo build.py
 dist/                 gerado pelo build, fora do repositório desde 01/01/2027: artifact.html (prévia) e barrada-site/ (hospedagem)
 ```
 
@@ -135,6 +136,8 @@ psql -d teste -f supabase/tests/mock-supabase.sql -f supabase/schema.sql -f supa
 - **Bibliotecas no próprio site (01/01/2027):** `supabase-js` 2.117.2 (arquivo `dist/umd/supabase.js` do pacote do npm, integridade sha512 conferida com o registro) e `qrcodejs` 1.0.0 (repositório original davidshimjs/qrcodejs) ficam em `src/vendor/` e são copiados para `dist/barrada-site/vendor/`. A CSP passou a `script-src 'self'`, sem CDN. Para atualizar uma biblioteca: baixar a versão nova, conferir a integridade, trocar o arquivo e o nome em `build.py` (`SB_JS`, `QR_JS`). **Ao publicar, remover `https://cdnjs.cloudflare.com` e `https://cdn.jsdelivr.net` da regra "Cabecalhos de seguranca" da Cloudflare**, se ela estiver ativa (mais permissiva, ela não quebra o site, mas deixa de proteger).
 - `supabase/schema.sql` e `src/LEIA-ME.md` não são mais publicados no site (01/01/2027); o `robots.txt` deixou de citá-los.
 - O pacote de hospedagem usa fontes próprias (`src/fonts.css`, `src/assets/fonts/`), sem Google Fonts e sem `preload`, que atrasou o FCP nos testes com rede lenta simulada. O CSS é embutido no `index.html` e os scripts usam `defer`, para reduzir o FCP. `dist/artifact.html` ainda carrega do Google.
+
+- **Páginas por assunto (01/01/2027, aprovadas pelo usuário como primeiro item do acabamento):** o `build.py` chama `paginas.py`, que lê do `body.html` os 11 nichos, os prazos (ligados ao assunto por `prazosAssunto` do `config.js`) e a lista de documentos das dúvidas frequentes, e gera `/assuntos/` (índice) e `/assuntos/<slug>/` para cada nicho. **Fonte única continua sendo o `body.html`**: não escrever texto jurídico em `paginas.py`. Cada página tem `canonical`, descrição, JSON-LD (`WebPage` + `BreadcrumbList`), botão que abre o WhatsApp do site com o assunto já escolhido (`/?assunto=<rótulo>#whatsapp`, lido pelo `app.js`) e versão para impressão. O `sitemap.xml` lista as 13 URLs. Cada painel de nicho da página inicial tem o link "Ver a página sobre …". Documentos por assunto: só INSS, Servidor público e Execução fiscal têm lista própria nas dúvidas frequentes; os outros assuntos esperam a lista do usuário (acrescentar em "Que documentos devo separar?", no formato `Assunto: itens`; para um nicho novo, incluir o prefixo em `DOCS_NICHO`).
 
 ## Decisões do usuário (Fase 2, tomadas em 05/11/2026)
 | # | Tema | Decisão |

@@ -434,3 +434,6 @@ html{scroll-padding-top:var(--hdr,75px)}
   .px-aviso{padding:10px 14px;font-size:.86rem}
 }
 /* <<< v6 */
+
+/* Link do painel de nicho para a página do assunto (01/01/2027) */
+.np-pag{display:inline-block;margin:10px 0 12px;font-size:.9rem;color:var(--gold);text-decoration:underline;text-underline-offset:3px}
