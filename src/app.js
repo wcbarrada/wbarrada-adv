@@ -1106,7 +1106,10 @@ if(ax){
   const passoX=()=>cards[0].offsetWidth+16;
   function atual(){const fim=tr.scrollLeft+tr.clientWidth>=tr.scrollWidth-4;const i=Math.min(cards.length-1,Math.round(tr.scrollLeft/passoX()));const n=fim?cards.length:i+1;
     cont.textContent=String(n).padStart(2,"0");bar.style.setProperty("--p",(n/cards.length*100)+"%");}
-  tr.addEventListener("scroll",atual,{passive:true});atual();
+  /* Ao trocar de cartão (deslizar, setas ou roda do mouse), o quadro de baixo acompanha a área em destaque */
+  let fimRolagem,manual=0;
+  tr.addEventListener("scroll",()=>{atual();clearTimeout(fimRolagem);fimRolagem=setTimeout(()=>{if(ativo||Date.now()-manual<700)return;
+    const i=Math.min(cards.length-1,Math.round(tr.scrollLeft/passoX()));if(i!==aberto)abre(i,true);},160);},{passive:true});atual();
   ax.querySelectorAll(".ax-seta").forEach(b=>b.addEventListener("click",()=>tr.scrollBy({left:+b.dataset.d*passoX()*2,behavior:RED?"auto":"smooth"})));
   if(!RED)new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){ax.classList.add("pronto");o.disconnect();}},{threshold:.2}).observe(tr);
   let x0=0,s0=0,mov=false,ativo=false;
@@ -1115,7 +1118,8 @@ if(ax){
   addEventListener("pointerup",()=>{if(!ativo)return;ativo=false;if(mov){tr.classList.remove("arrasta");tr.scrollTo({left:Math.round(tr.scrollLeft/passoX())*passoX(),behavior:"smooth"});}});
   tr.addEventListener("click",e=>{if(mov){e.preventDefault();e.stopPropagation();mov=false;}},true);
   let aberto=cards.findIndex(c=>c.getAttribute("aria-expanded")==="true");
-  function abre(i){
+  function abre(i,auto){
+    if(!auto)manual=Date.now();
     if(i>=0 && i!==aberto && window.trackEvent) window.trackEvent("nicho_aberto",{nicho:cards[i].querySelector(".nc-t").textContent.trim()});
     aberto=i;
     cards.forEach((c,k)=>c.setAttribute("aria-expanded",k===i));
@@ -1179,14 +1183,17 @@ if(px){
 /* ---- Altura do cabeçalho: a rolagem do menu para exatamente abaixo dele ---- */
 (()=>{const t=document.querySelector(".top");if(!t)return;
  const f=()=>document.documentElement.style.setProperty("--hdr",t.offsetHeight+"px");f();addEventListener("resize",f);})();
-/* ---- Logo: fecha em "WB" e abre o nome ao passar o mouse, focar ou tocar (sóbria, Provimento 205/2021) ---- */
-(function(){var b=document.querySelector(".top .brand");if(!b||!window.matchMedia||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-var t;function fecha(){b.classList.add("fechada");}function abre(ms){clearTimeout(t);b.classList.remove("fechada");if(ms)t=setTimeout(fecha,ms);}
-t=setTimeout(fecha,2500);b.addEventListener("mouseenter",function(){abre();});b.addEventListener("mouseleave",function(){abre(600);});
-b.addEventListener("focus",function(){abre();});b.addEventListener("blur",function(){abre(600);});
-b.addEventListener("touchstart",function(){abre(3500);},{passive:true});})();
+/* ---- Logo: na primeira visita da sessão, o WB sobe e o nome se revela da esquerda para a direita (uma vez, sem brilho nem repetição). Ao rolar a página, fica só o monograma WB; volta inteira no topo, ao passar o mouse, focar ou tocar ---- */
+(function(){var b=document.querySelector(".top .brand");if(!b)return;var calmo=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(!calmo){try{if(!sessionStorage.getItem("wbIntro")){b.classList.add("intro");sessionStorage.setItem("wbIntro","1");}}catch(e){b.classList.add("intro");}}
+var t,on=null;function ajusta(){var c=window.scrollY>140;if(c!==on){on=c;b.classList.toggle("compacta",c);}}
+function abre(ms){clearTimeout(t);b.classList.remove("compacta");on=null;if(ms)t=setTimeout(ajusta,ms);}
+addEventListener("scroll",function(){if(!b.matches(":hover"))ajusta();},{passive:true});ajusta();
+b.addEventListener("mouseenter",function(){abre();});b.addEventListener("mouseleave",function(){abre(400);});
+b.addEventListener("focus",function(){abre();});b.addEventListener("blur",function(){abre(400);});
+b.addEventListener("touchstart",function(){abre(3000);},{passive:true});})();
 /* ---- Balões dos subtópicos das áreas: abre ao passar o mouse, ao tocar ou por teclado (padrão disclosure) ---- */
-(()=>{const E=SITE.explicacoesTemas||{};const listas=document.querySelectorAll(".np-lista");if(!listas.length)return;
+(()=>{const E=(window.SITE_CONFIG||{}).explicacoesTemas||{};const listas=document.querySelectorAll(".np-lista");if(!listas.length)return;
  const mouse=matchMedia("(hover:hover) and (pointer:fine)").matches, calmo=matchMedia("(prefers-reduced-motion: reduce)").matches;
  let n=0,aberto=null;
  function fecha(li){if(!li)return;li.classList.remove("aberto");li.querySelector(".np-it").setAttribute("aria-expanded","false");li.querySelector(".np-bal").hidden=true;if(aberto===li)aberto=null;}

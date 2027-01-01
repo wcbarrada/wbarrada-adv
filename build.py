@@ -7,6 +7,7 @@ SRC='src'; LOGO=os.path.join(SRC,'assets','logo-web.png')   # 360 px, 7 KB; o or
 SITE_URL='https://wbarrada.adv.br/'
 WHATSAPP_TEL='+5522998285300'   # o mesmo do JSON-LD; o número do botão do site vem do banco (configuracoes.whatsapp)
 b64 = base64.b64encode(open(LOGO,'rb').read()).decode()
+b64wb = base64.b64encode(open(os.path.join(SRC,'assets','logo-wb.png'),'rb').read()).decode()
 rd = lambda p: open(p, encoding='utf-8').read()
 wr = lambda p, s: open(p, 'w', encoding='utf-8', newline='\n').write(s)
 css = rd(os.path.join(SRC,'styles.base.css')) + rd(os.path.join(SRC,'styles.app.css'))
@@ -37,12 +38,13 @@ HEADERS = f'''/*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
 '''
 # 1) artifact (demo)
-art = f"<title>Barrada Advocacia</title>\n{fonts}\n<style>{css}[hidden]{{display:none!important}}</style>\n{body.replace('__LOGO__','data:image/png;base64,'+b64)}\n{QR}\n<script>window.SITE_CONFIG={{}};</script>\n<script>{app}</script>\n"
+art = f"<title>Barrada Advocacia</title>\n{fonts}\n<style>{css}[hidden]{{display:none!important}}</style>\n{body.replace('__LOGO__','data:image/png;base64,'+b64).replace('__LOGOWB__','data:image/png;base64,'+b64wb)}\n{QR}\n<script>window.SITE_CONFIG={{}};</script>\n<script>{app}</script>\n"
 os.makedirs('dist', exist_ok=True)
 wr('dist/artifact.html', art)
 # 2) hosting package
 d='dist/barrada-site'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
 shutil.copy(LOGO, d+'/logo.png')
+shutil.copy(os.path.join(SRC,'assets','logo-wb.png'), d+'/logo-wb.png')
 shutil.copy(os.path.join(SRC,'assets','og-image.png'), d+'/og-image.png')
 shutil.copy(os.path.join(SRC,'assets','icon.png'), d+'/icon.png')
 shutil.copy(os.path.join(SRC,'assets','foto.jpg'), d+'/foto.jpg')
@@ -58,7 +60,7 @@ shutil.copy(os.path.join(SRC,'config.js'), d+'/config.js')
 # schema.sql e LEIA-ME.md ficam só no repositório: não são publicados no site
 shutil.copytree(VENDOR, d+'/vendor')
 # Em modo demonstração, a barra de aviso já vem visível: revelá-la por JS deslocaria a página (CLS)
-HOST_BODY = body.replace('__LOGO__','logo.png')
+HOST_BODY = body.replace('__LOGO__','logo.png').replace('__LOGOWB__','logo-wb.png')
 # A Cloudflare e o navegador guardam JS por horas: a versão no endereço garante o arquivo novo a cada publicação
 ASSET_V = hashlib.sha256((app + rd(os.path.join(SRC,'config.js')) + rd(os.path.join(VENDOR,QR_JS)) + rd(os.path.join(VENDOR,SB_JS))).encode('utf-8')).hexdigest()[:10]
 if DEMO and AGENDA: HOST_BODY = HOST_BODY.replace('id="demoBar" aria-label="Aviso de demonstração" hidden>','id="demoBar" aria-label="Aviso de demonstração">')

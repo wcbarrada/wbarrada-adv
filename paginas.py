@@ -9,7 +9,7 @@ import html, json, re, unicodedata
 from urllib.parse import quote
 
 # Mesmo script da logo em src/app.js (manter os dois iguais)
-LOGO_JS = '(function(){var b=document.querySelector(".top .brand");if(!b||!window.matchMedia||matchMedia("(prefers-reduced-motion: reduce)").matches)return;\nvar t;function fecha(){b.classList.add("fechada");}function abre(ms){clearTimeout(t);b.classList.remove("fechada");if(ms)t=setTimeout(fecha,ms);}\nt=setTimeout(fecha,2500);b.addEventListener("mouseenter",function(){abre();});b.addEventListener("mouseleave",function(){abre(600);});\nb.addEventListener("focus",function(){abre();});b.addEventListener("blur",function(){abre(600);});\nb.addEventListener("touchstart",function(){abre(3500);},{passive:true});})();\n'
+LOGO_JS = '(function(){var b=document.querySelector(".top .brand");if(!b)return;var calmo=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;\nif(!calmo){try{if(!sessionStorage.getItem("wbIntro")){b.classList.add("intro");sessionStorage.setItem("wbIntro","1");}}catch(e){b.classList.add("intro");}}\nvar t,on=null;function ajusta(){var c=window.scrollY>140;if(c!==on){on=c;b.classList.toggle("compacta",c);}}\nfunction abre(ms){clearTimeout(t);b.classList.remove("compacta");on=null;if(ms)t=setTimeout(ajusta,ms);}\naddEventListener("scroll",function(){if(!b.matches(":hover"))ajusta();},{passive:true});ajusta();\nb.addEventListener("mouseenter",function(){abre();});b.addEventListener("mouseleave",function(){abre(400);});\nb.addEventListener("focus",function(){abre();});b.addEventListener("blur",function(){abre(400);});\nb.addEventListener("touchstart",function(){abre(3000);},{passive:true});})();\n'
 
 ASSUNTO_WA = 'assunto'   # parâmetro lido pelo app.js para já escolher o assunto no WhatsApp
 
@@ -152,7 +152,7 @@ def gerar(body, config_js, host_css, site_url, whatsapp_tel, logo_src, asset_v, 
 <body>
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <header class="top"><div class="wrap">
-  <a class="brand" href="/" aria-label="WBarrada Advogado, início"><img src="{logo_src}" alt="WBarrada Advogado" width="470" height="172"></a>
+  <a class="brand" href="/" aria-label="WBarrada Advogado, início"><img class="marca-wb" src="/logo-wb.png" alt="" width="133" height="83"><img class="marca-full" src="{logo_src}" alt="WBarrada Advogado" width="470" height="172"></a>
   <nav class="pg-nav" aria-label="Navegação"><a href="/assuntos/">Áreas</a><a href="/#orientacoes">Prazos</a><a href="/#contato">Contato</a></nav>
 </div></header>
 <main id="conteudo" class="pg paper"><div class="wrap">
