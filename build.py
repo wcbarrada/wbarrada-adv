@@ -5,6 +5,7 @@ ROOT=os.path.dirname(os.path.abspath(__file__)); os.chdir(ROOT)
 SRC='src'; LOGO=os.path.join(SRC,'assets','logo.png')
 # Endereço público: trocar aqui ao adotar domínio próprio
 SITE_URL='https://wbarrada.adv.br/'
+WHATSAPP_TEL='+5522998285300'   # o mesmo do JSON-LD; o número do botão do site vem do banco (configuracoes.whatsapp)
 b64 = base64.b64encode(open(LOGO,'rb').read()).decode()
 rd = lambda p: open(p, encoding='utf-8').read()
 wr = lambda p, s: open(p, 'w', encoding='utf-8', newline='\n').write(s)
@@ -83,7 +84,7 @@ idx = f'''<!doctype html>
 <meta property="og:image:alt" content="WBarrada Advogado. Wanderson Corrêa Barrada, OAB/RJ nº 164.135">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{{"@context":"https://schema.org","@type":"LegalService","name":"Wanderson Corrêa Barrada · Advogado","description":"Advocacia nas vias administrativa e judicial. OAB/RJ nº 164.135.","url":"{SITE_URL}","image":"{SITE_URL}og-image.png","email":"wcbarrada.adv@gmail.com","telephone":"+5522998285300","areaServed":["Campos dos Goytacazes","Cordeiro","Cantagalo"],"sameAs":["https://www.instagram.com/wandersonbarrada.adv/","https://www.facebook.com/wcbarrada/"]}}
+{{"@context":"https://schema.org","@type":"LegalService","name":"Wanderson Corrêa Barrada · Advogado","description":"Advocacia nas vias administrativa e judicial. OAB/RJ nº 164.135.","url":"{SITE_URL}","image":"{SITE_URL}og-image.png","email":"wcbarrada.adv@gmail.com","telephone":"{WHATSAPP_TEL}","areaServed":["Campos dos Goytacazes","Cordeiro","Cantagalo"],"sameAs":["https://www.instagram.com/wandersonbarrada.adv/","https://www.facebook.com/wcbarrada/"]}}
 </script>
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -102,7 +103,12 @@ idx = f'''<!doctype html>
 wr(d+'/index.html', idx)
 wr(d+'/_headers', HEADERS)
 wr(d+'/robots.txt', f'User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n')
-wr(d+'/sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{SITE_URL}</loc></url></urlset>\n')
+# Páginas por assunto (/assuntos/<slug>/), geradas a partir do mesmo body.html (ver paginas.py)
+import sys; sys.path.insert(0, ROOT); import paginas
+def wr_pasta(caminho, conteudo):
+    os.makedirs(os.path.dirname(caminho), exist_ok=True); wr(caminho, conteudo)
+PAGINAS, _ = paginas.gerar(body, rd(os.path.join(SRC,'config.js')), HOST_CSS, SITE_URL, WHATSAPP_TEL, '/logo.png', ASSET_V, wr_pasta, d)
+wr(d+'/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{u}</loc></url>' for u in [SITE_URL]+PAGINAS) + '</urlset>\n')
 wr(d+'/404.html', f'''<!doctype html>
 <html lang="pt-BR">
 <head>

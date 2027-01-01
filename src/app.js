@@ -420,6 +420,10 @@ function waUpdate(){
     : `<button type="button" class="btn" disabled>Abrir no WhatsApp</button>`;
 }
 ["#waAssunto","#waImpParte","#waLocal","#waPeriodo","#waNome"].forEach(id=>{ const el=$(id); if(el){ el.addEventListener("input",waUpdate); el.addEventListener("change",waUpdate); } });
+/* Vindo de uma página de assunto (/assuntos/...), o WhatsApp já abre com o assunto escolhido: ?assunto=<rótulo do seletor> */
+(()=>{ const q=new URLSearchParams(location.search).get("assunto"); const sel=$("#waAssunto"); if(!q||!sel) return;
+  const op=[...sel.options].find(o=>o.value && o.textContent.trim()===q); if(!op) return;
+  sel.value=op.value; sel.dispatchEvent(new Event("change")); trackEvent("assunto_pagina",{assunto:q}); })();
 $("#waForm").addEventListener("submit",e=>e.preventDefault());
 $("#waCopy").onclick=e=>{ const t=waText(); if(!t){ $("#waMsg").textContent=waProc() ? waErro() : "Escolha o assunto antes de copiar."; return; } $("#waMsg").textContent=""; copyText(t,e.currentTarget,$("#waPreview")); };
 document.addEventListener("click", e=>{ const b=e.target.closest("[data-copytext]"); if(b) copyText(b.dataset.copytext,b); });
