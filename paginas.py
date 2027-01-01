@@ -8,6 +8,9 @@ Nenhum texto jurídico novo é criado aqui.
 import html, json, re, unicodedata
 from urllib.parse import quote
 
+# Mesmo script da logo em src/app.js (manter os dois iguais)
+LOGO_JS = '(function(){var b=document.querySelector(".top .brand");if(!b||!window.matchMedia||matchMedia("(prefers-reduced-motion: reduce)").matches)return;\nvar t;function fecha(){b.classList.add("fechada");}function abre(ms){clearTimeout(t);b.classList.remove("fechada");if(ms)t=setTimeout(fecha,ms);}\nt=setTimeout(fecha,2500);b.addEventListener("mouseenter",function(){abre();});b.addEventListener("mouseleave",function(){abre(600);});\nb.addEventListener("focus",function(){abre();});b.addEventListener("blur",function(){abre(600);});\nb.addEventListener("touchstart",function(){abre(3500);},{passive:true});})();\n'
+
 ASSUNTO_WA = 'assunto'   # parâmetro lido pelo app.js para já escolher o assunto no WhatsApp
 
 
@@ -223,5 +226,5 @@ def gerar(body, config_js, host_css, site_url, whatsapp_tel, logo_src, asset_v, 
         breadcrumb([("Início", site_url), ("Orientações por tema", url)])]}
     indice_css = '<style>.pg-indice{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:28px}.pg-indice a{display:grid;gap:8px;padding:20px;border:1px solid var(--line);border-radius:18px;color:inherit;text-decoration:none;height:100%}.pg-indice a:hover{border-color:var(--gold)}.pg-indice .np-ico{width:36px;height:36px}</style>'
     wr(f"{pasta}/assuntos/index.html", pagina("Orientações por tema · Wanderson Barrada, advogado", "Informações gerais sobre direitos, organizadas por tema, por Wanderson Corrêa Barrada, advogado, OAB/RJ nº 164.135, em Campos dos Goytacazes, Cordeiro e Cantagalo/RJ.", url, corpo, ld).replace('</head>', indice_css + '\n</head>'))
-    wr(f"{pasta}/assuntos/assuntos.js", "document.addEventListener('click',function(e){if(e.target.closest('[data-imprimir]'))window.print();});\n")
+    wr(f"{pasta}/assuntos/assuntos.js", "document.addEventListener('click',function(e){if(e.target.closest('[data-imprimir]'))window.print();});\n" + LOGO_JS)
     return urls, nome_por_slug

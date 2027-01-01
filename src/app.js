@@ -1179,4 +1179,10 @@ if(px){
 /* ---- Altura do cabeçalho: a rolagem do menu para exatamente abaixo dele ---- */
 (()=>{const t=document.querySelector(".top");if(!t)return;
  const f=()=>document.documentElement.style.setProperty("--hdr",t.offsetHeight+"px");f();addEventListener("resize",f);})();
+/* ---- Logo: fecha em "WB" e abre o nome ao passar o mouse, focar ou tocar (sóbria, Provimento 205/2021) ---- */
+(function(){var b=document.querySelector(".top .brand");if(!b||!window.matchMedia||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+var t;function fecha(){b.classList.add("fechada");}function abre(ms){clearTimeout(t);b.classList.remove("fechada");if(ms)t=setTimeout(fecha,ms);}
+t=setTimeout(fecha,2500);b.addEventListener("mouseenter",function(){abre();});b.addEventListener("mouseleave",function(){abre(600);});
+b.addEventListener("focus",function(){abre();});b.addEventListener("blur",function(){abre(600);});
+b.addEventListener("touchstart",function(){abre(3500);},{passive:true});})();
 /* <<< v6 */
