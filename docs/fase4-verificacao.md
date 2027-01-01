@@ -168,8 +168,8 @@ Lighthouse: desempenho 94 (celular) e 89 (desktop). A diferença de LCP e TBT en
 ## Segurança (OWASP Top 10, 2021)
 - XSS armazenado: 0 execuções, com a CSP ativa. Sem erros de console no fluxo completo, incluindo o QR Code do PIX.
 - Matriz de RLS: 35 casos, 31 aprovados. Abertas: falsa reprovação de `admins` e, em `profiles`, e-mail, nome longo e CPF inválido.
-- Abertos: scripts de CDN sem SRI, senha mínima de 6 caracteres, sem captcha, sem trilha de auditoria.
-- Baixa: `_headers`, `LEIA-ME.md` e `supabase/schema.sql` são publicados junto com o site.
+- Abertos: ~~scripts de CDN sem SRI~~ (resolvido em 01/01/2027 com cópias locais), senha mínima de 6 caracteres, sem captcha, sem trilha de auditoria.
+- Baixa: `_headers`, `LEIA-ME.md` e `supabase/schema.sql` são publicados junto com o site. (`LEIA-ME.md` e `schema.sql` deixaram de ser publicados em 01/01/2027.)
 
 ## LGPD e Provimento 205/2021
 - ✖ Política não menciona Supabase, Google Fonts nem a hospedagem; prazo de retenção não definido; data automática (B6).
