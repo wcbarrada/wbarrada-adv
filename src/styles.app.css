@@ -136,7 +136,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.9rem;min-width:720px}
 #sobre .grid{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);align-items:center}
 @media (max-width:860px){#sobre .grid{grid-template-columns:1fr}}
 .portrait{margin:0;display:grid;gap:14px;max-width:380px}
-.portrait img,.portrait-ph{width:100%;aspect-ratio:4/5;max-width:100%;border-radius:10px;object-fit:cover;border:1px solid var(--line-2);display:block}
+.portrait img,.portrait-ph{width:100%;height:auto;aspect-ratio:4/5;max-width:100%;object-position:50% 20%;border-radius:10px;object-fit:cover;border:1px solid var(--line-2);display:block}
 .portrait-ph{background:radial-gradient(120% 90% at 30% 10%,var(--panel-2),var(--ink));display:grid;place-content:center;justify-items:center;gap:10px;position:relative;overflow:hidden}
 .portrait-ph span{font:400 4.4rem/1 var(--display);color:var(--gold);letter-spacing:.02em}
 .portrait-ph small{font:500 .72rem var(--mono);color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
