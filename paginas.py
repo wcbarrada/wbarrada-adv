@@ -1,6 +1,6 @@
 """Páginas por assunto (/assuntos/<slug>/), geradas a partir do próprio body.html.
 
-Fonte única: o texto dos nichos (seção "Orientações por tema"), dos prazos e das dúvidas
+Fonte única: o texto dos nichos (seção "Áreas do direito"), dos prazos e das dúvidas
 frequentes continua sendo editado só em src/body.html. Este módulo só reorganiza esse
 conteúdo já aprovado em uma página por assunto, para busca no Google e leitura no celular.
 Nenhum texto jurídico novo é criado aqui.
@@ -64,6 +64,11 @@ def _documentos(body):
 DOCS_NICHO = {'INSS': 'INSS', 'Servidor público': 'Servidor público', 'Tributário': 'Execução fiscal'}
 
 
+def _explicacoes(config_js):
+    m = re.search(r'explicacoesTemas:\s*(\{.*?\n  \})', config_js, re.S)
+    return json.loads(m.group(1)) if m else {}
+
+
 def _mapa_prazos(config_js):
     m = re.search(r'prazosAssunto:\s*(\{.*?\})', config_js, re.S)
     return json.loads(m.group(1)) if m else {}
@@ -85,6 +90,7 @@ CSS = '''
 @media (max-width:820px){.pg-grade{grid-template-columns:1fr}}
 .pg h2{font:500 1.5rem/1.15 var(--display);margin:34px 0 14px}
 .pg-lista{display:grid;gap:8px;padding-left:1.1em}
+.pg-exp{gap:14px}.pg-exp li span{display:block;color:var(--muted);font-size:.93rem;line-height:1.5;margin-top:3px}
 .pg details{border-top:1px solid var(--line);padding:14px 0}
 .pg details:last-of-type{border-bottom:1px solid var(--line)}
 .pg summary{cursor:pointer;font-weight:600;display:flex;justify-content:space-between;gap:16px}
@@ -110,6 +116,7 @@ def gerar(body, config_js, host_css, site_url, whatsapp_tel, logo_src, asset_v, 
     prazos = _prazos(body)
     geral, docs = _documentos(body)
     mapa = _mapa_prazos(config_js)
+    exps = _explicacoes(config_js)
     nome_por_slug = {n['slug']: n['nome'] for n in nichos}
     urls = []
     # Fontes com caminho absoluto, porque as páginas ficam em subpastas
@@ -144,7 +151,7 @@ def gerar(body, config_js, host_css, site_url, whatsapp_tel, logo_src, asset_v, 
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <header class="top"><div class="wrap">
   <a class="brand" href="/" aria-label="WBarrada Advogado, início"><img src="{logo_src}" alt="WBarrada Advogado" width="470" height="172"></a>
-  <nav class="pg-nav" aria-label="Navegação"><a href="/assuntos/">Temas</a><a href="/#orientacoes">Prazos</a><a href="/#contato">Contato</a></nav>
+  <nav class="pg-nav" aria-label="Navegação"><a href="/assuntos/">Áreas</a><a href="/#orientacoes">Prazos</a><a href="/#contato">Contato</a></nav>
 </div></header>
 <main id="conteudo" class="pg paper"><div class="wrap">
 {corpo}
@@ -181,12 +188,12 @@ def gerar(body, config_js, host_css, site_url, whatsapp_tel, logo_src, asset_v, 
         outros = ''.join(f'<li><a href="/assuntos/{o["slug"]}/">{o["nome"]}</a></li>' for o in nichos if o is not n)
         wa = f"/?{ASSUNTO_WA}={quote(n['nome'])}#whatsapp"
         nota = f'<p class="note warn">{n["nota"]}</p>' if n['nota'] else ''
-        corpo = f'''<p class="trilha"><a href="/">Início</a> › <a href="/assuntos/">Orientações por tema</a> › {n['nome']}</p>
+        corpo = f'''<p class="trilha"><a href="/">Início</a> › <a href="/assuntos/">Áreas</a> › {n['nome']}</p>
 <div class="pg-cab"><span class="np-ico ico {n['ico']}" aria-hidden="true"></span>
-<div><p class="eyebrow">Orientações por tema</p><h1>{n['nome']}</h1><p class="lead">{n['desc']}</p></div></div>
+<div><p class="eyebrow">Áreas</p><h1>{n['nome']}</h1><p class="lead">{n['desc']}</p></div></div>
 <div class="pg-grade"><div>
 <h2>Situações mais comuns</h2>
-<ul class="pg-lista">{''.join(f'<li>{i}</li>' for i in n['itens'])}</ul>
+<ul class="pg-lista pg-exp">{''.join(f'<li><b>{i}</b>' + (f'<span>{html.escape(exps[texto(i)])}</span>' if texto(i) in exps else '') + '</li>' for i in n['itens'])}</ul>
 {nota}
 {f'<h2>Prazos ligados a este assunto</h2>{pz}<p class="note" style="margin-top:12px"><b>Atenção:</b> leis e decisões dos tribunais mudam com frequência, e cada prazo tem exceções. As informações desta página são gerais e podem estar desatualizadas. Antes de tomar qualquer decisão, consulte um advogado.</p>' if pz else ''}
 <h2>O que levar à consulta</h2>
@@ -210,21 +217,21 @@ def gerar(body, config_js, host_css, site_url, whatsapp_tel, logo_src, asset_v, 
         ld = {"@context": "https://schema.org", "@graph": [
             {"@type": "WebPage", "name": titulo, "url": url, "description": descricao, "inLanguage": "pt-BR",
              "about": {"@type": "LegalService", "name": "Wanderson Corrêa Barrada · Advogado", "url": site_url}},
-            breadcrumb([("Início", site_url), ("Orientações por tema", site_url + "assuntos/"), (n['nome'], url)])]}
+            breadcrumb([("Início", site_url), ("Áreas", site_url + "assuntos/"), (n['nome'], url)])]}
         wr(f"{pasta}/assuntos/{n['slug']}/index.html", pagina(titulo, descricao, url, corpo, ld))
 
     # Índice dos assuntos
     url = f"{site_url}assuntos/"
     urls.insert(0, url)
     cards = ''.join(f'''<li><a href="/assuntos/{n['slug']}/"><span class="np-ico ico {n['ico']}" aria-hidden="true"></span><b>{n['nome']}</b><span class="muted">{n['desc']}</span></a></li>''' for n in nichos)
-    corpo = f'''<p class="trilha"><a href="/">Início</a> › Orientações por tema</p>
-<p class="eyebrow">Informações gerais</p><h1>Orientações por tema</h1>
-<p class="lead">Informações gerais sobre direitos, organizadas por tema: situações mais comuns, prazos e documentos úteis. Cada caso depende de análise individual.</p>
+    corpo = f'''<p class="trilha"><a href="/">Início</a> › Áreas</p>
+<p class="eyebrow">Wanderson Corrêa Barrada, advogado</p><h1>Áreas</h1>
+<p class="lead">Situações mais comuns, prazos e documentos úteis em cada área. Cada caso depende de análise individual.</p>
 <ul class="pg-indice">{cards}</ul>'''
     ld = {"@context": "https://schema.org", "@graph": [
-        {"@type": "CollectionPage", "name": "Orientações por tema", "url": url, "inLanguage": "pt-BR"},
-        breadcrumb([("Início", site_url), ("Orientações por tema", url)])]}
+        {"@type": "CollectionPage", "name": "Áreas do direito", "url": url, "inLanguage": "pt-BR"},
+        breadcrumb([("Início", site_url), ("Áreas", url)])]}
     indice_css = '<style>.pg-indice{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:28px}.pg-indice a{display:grid;gap:8px;padding:20px;border:1px solid var(--line);border-radius:18px;color:inherit;text-decoration:none;height:100%}.pg-indice a:hover{border-color:var(--gold)}.pg-indice .np-ico{width:36px;height:36px}</style>'
-    wr(f"{pasta}/assuntos/index.html", pagina("Orientações por tema · Wanderson Barrada, advogado", "Informações gerais sobre direitos, organizadas por tema, por Wanderson Corrêa Barrada, advogado, OAB/RJ nº 164.135, em Campos dos Goytacazes, Cordeiro e Cantagalo/RJ.", url, corpo, ld).replace('</head>', indice_css + '\n</head>'))
+    wr(f"{pasta}/assuntos/index.html", pagina("Áreas do direito · Wanderson Barrada, advogado", "Áreas do direito, com situações comuns, prazos e documentos, por Wanderson Corrêa Barrada, advogado, OAB/RJ nº 164.135, em Campos dos Goytacazes, Cordeiro e Cantagalo/RJ.", url, corpo, ld).replace('</head>', indice_css + '\n</head>'))
     wr(f"{pasta}/assuntos/assuntos.js", "document.addEventListener('click',function(e){if(e.target.closest('[data-imprimir]'))window.print();});\n" + LOGO_JS)
     return urls, nome_por_slug

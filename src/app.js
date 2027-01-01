@@ -1185,4 +1185,26 @@ var t;function fecha(){b.classList.add("fechada");}function abre(ms){clearTimeou
 t=setTimeout(fecha,2500);b.addEventListener("mouseenter",function(){abre();});b.addEventListener("mouseleave",function(){abre(600);});
 b.addEventListener("focus",function(){abre();});b.addEventListener("blur",function(){abre(600);});
 b.addEventListener("touchstart",function(){abre(3500);},{passive:true});})();
+/* ---- Balões dos subtópicos das áreas: abre ao passar o mouse, ao tocar ou por teclado (padrão disclosure) ---- */
+(()=>{const E=SITE.explicacoesTemas||{};const listas=document.querySelectorAll(".np-lista");if(!listas.length)return;
+ const mouse=matchMedia("(hover:hover) and (pointer:fine)").matches, calmo=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ let n=0,aberto=null;
+ function fecha(li){if(!li)return;li.classList.remove("aberto");li.querySelector(".np-it").setAttribute("aria-expanded","false");li.querySelector(".np-bal").hidden=true;if(aberto===li)aberto=null;}
+ function abre(li){if(aberto&&aberto!==li)fecha(aberto);aberto=li;li.classList.add("aberto");li.querySelector(".np-it").setAttribute("aria-expanded","true");const b=li.querySelector(".np-bal");b.hidden=false;
+  const t=b.querySelector(".np-bal-txt"),s=b.querySelector(".np-bal-seta");s.hidden=t.scrollHeight<=t.clientHeight+2;}
+ listas.forEach(ul=>ul.querySelectorAll("li").forEach(li=>{const nome=li.textContent.trim(),exp=E[nome];if(!exp)return;const id="npb-"+(++n);
+  li.textContent="";const bt=document.createElement("button");bt.type="button";bt.className="np-it";bt.textContent=nome;bt.setAttribute("aria-expanded","false");bt.setAttribute("aria-controls",id);
+  const bal=document.createElement("div");bal.className="np-bal";bal.id=id;bal.hidden=true;
+  const tx=document.createElement("p");tx.className="np-bal-txt";tx.textContent=exp;
+  const se=document.createElement("button");se.type="button";se.className="np-bal-seta";se.setAttribute("aria-label","Rolar o texto");se.hidden=true;
+  bal.append(tx,se);li.append(bt,bal);li.classList.add("tem-bal");
+  bt.addEventListener("click",e=>{if(mouse&&e.detail>0){abre(li);return;}li.classList.contains("aberto")?fecha(li):abre(li);});
+  if(mouse){let tm;li.addEventListener("mouseenter",()=>{clearTimeout(tm);abre(li);});li.addEventListener("mouseleave",()=>{tm=setTimeout(()=>fecha(li),160);});}
+  let raf=0;const rola=()=>{tx.scrollTop+=1;if(tx.scrollTop+tx.clientHeight<tx.scrollHeight-1)raf=requestAnimationFrame(rola);};
+  se.addEventListener("mouseenter",()=>{if(calmo)return;cancelAnimationFrame(raf);raf=requestAnimationFrame(rola);});
+  se.addEventListener("mouseleave",()=>cancelAnimationFrame(raf));
+  se.addEventListener("click",()=>{tx.scrollTop+=tx.clientHeight*.8;});
+ }));
+ document.addEventListener("click",e=>{if(aberto&&!aberto.contains(e.target))fecha(aberto);});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&aberto){const b=aberto.querySelector(".np-it");fecha(aberto);b.focus();}});})();
 /* <<< v6 */
