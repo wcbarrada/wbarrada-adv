@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /supabase/
-Disallow: /LEIA-ME.md
-Sitemap: https://wbarrada.adv.br/sitemap.xml
