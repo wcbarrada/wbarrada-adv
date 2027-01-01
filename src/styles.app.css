@@ -292,7 +292,7 @@ footer{padding-bottom:88px}
 .nc-ver{margin-top:auto;font:600 .84rem var(--body);display:inline-flex;align-items:center;gap:8px;border-bottom:1.5px solid currentColor;padding-bottom:2px}
 .nc-ver::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .3s}
 .nc[aria-expanded="true"] .nc-ver::after{transform:rotate(-135deg) translate(-2px,-1px)}
-.np-caixa{margin-top:4px;display:grid;height:330px}
+.np-caixa{margin-top:4px;display:grid;height:auto}
 .np{grid-area:1/1;display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,2.6vw,30px) clamp(22px,3vw,36px);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .4s ease,transform .4s cubic-bezier(.2,.7,.2,1),visibility .4s}
 .np.on{opacity:1;visibility:visible;transform:none}
 @keyframes npAbre{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
@@ -311,7 +311,7 @@ footer{padding-bottom:88px}
 .np>.btn{align-self:flex-start}
 .ax.pronto .nc{animation:ncEntra .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--n,0) * 70ms)}
 @keyframes ncEntra{from{opacity:.001;transform:translateX(60px)}to{opacity:1;transform:none}}
-@media (max-width:760px){.nc{flex-basis:100%}.ax-trilho{gap:calc(var(--pad) + 4px)}.ax-nav .ax-bar{width:70px}.np-caixa{height:430px}}
+@media (max-width:760px){.nc{flex-basis:100%}.ax-trilho{gap:calc(var(--pad) + 4px)}.ax-nav .ax-bar{width:70px}}
 
 /* Prazos */
 .px-g{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:clamp(20px,4vw,48px);align-items:start}
@@ -420,7 +420,6 @@ html{scroll-padding-top:var(--hdr,75px)}
   .ax-trilho{padding-block:clamp(10px,2vh,18px) clamp(14px,3vh,26px)}
   #inicio>#areas,#inicio>#orientacoes{padding-block:clamp(20px,4.5vh,96px)}
   .ax .nc{height:clamp(160px,28vh,300px)}
-  .ax .np-caixa{height:clamp(180px,28vh,330px)}
   .px .sec-head{max-width:none;margin-bottom:clamp(14px,3vh,44px)}
   .px .sec-head h2{font-size:clamp(1.9rem,4.4vh,2.9rem)}
   .px-lista,.px .pz-p{height:clamp(240px,calc(100svh - var(--hdr,75px) - 290px),560px)}
