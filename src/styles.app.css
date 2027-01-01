@@ -445,8 +445,9 @@ html{scroll-padding-top:var(--hdr,75px)}
 .np-it::before{content:"";flex:0 0 6px;height:6px;margin-top:.62em;border-radius:50%;background:var(--gold)}
 .np-it:hover,.np-lista li.aberto .np-it{color:var(--gold)}
 .np-it:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
-.np-bal{position:relative;margin:4px 0 10px 16px;padding:12px 14px;border:1px solid var(--line-2);border-left:3px solid var(--gold);border-radius:10px;background:rgba(255,255,255,.04)}
-.np-bal::before{content:"";position:absolute;left:14px;top:-7px;width:12px;height:12px;background:inherit;border:solid var(--line-2);border-width:1px 0 0 1px;transform:rotate(45deg)}
+.np-bal{position:fixed;z-index:60;padding:12px 14px;border:1px solid var(--line-2);border-left:3px solid var(--gold);border-radius:10px;background:var(--panel-2,#1f2023);box-shadow:0 12px 32px rgba(0,0,0,.45);color:var(--fg)}
+.np-bal::before{content:"";position:absolute;left:var(--seta,14px);top:-7px;width:12px;height:12px;background:inherit;border:solid var(--line-2);border-width:1px 0 0 1px;transform:rotate(45deg)}
+.np-bal.acima::before{top:auto;bottom:-7px;border-width:0 1px 1px 0}
 .np-bal-txt{margin:0;font-size:.9rem;line-height:1.5;color:var(--fg);max-height:7.6em;overflow-y:auto;scrollbar-width:thin}
 .np-bal-seta{display:block;margin:6px auto 0;width:32px;height:20px;border:0;background:none;color:var(--gold);cursor:pointer}
 .np-bal-seta::before{content:"";display:block;margin:0 auto;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
