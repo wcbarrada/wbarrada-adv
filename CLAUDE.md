@@ -39,13 +39,14 @@ src/                  fonte (editar aqui)
   config.js           Supabase URL/anon key, foto, data da política (vazio = modo demonstração)
   LEIA-ME.md          guia de instalação para o usuário final
   assets/logo.svg     logo vetorial (fonte); logo.png é gerado dele (940 × 345, fundo transparente)
+  vendor/             bibliotecas de terceiros guardadas no site (supabase-js 2.117.2 e qrcodejs 1.0.0, com licenças)
 supabase/
   schema.sql          tabelas, RLS, funções (criar/cancelar agendamento, anexar comprovante), bucket
   tests/              mock-supabase.sql + rls.sql (matriz de RLS por papel)
 tests/e2e/            Playwright (Python): e2e, axe (WCAG), teclado, XSS, INP, SEO
 docs/                 fase2-arquitetura.md, fase4-verificacao.md
 build.py              gera dist/ (não editar dist/ manualmente)
-dist/                 artifact.html (prévia em arquivo único) e barrada-site/ (hospedagem)
+dist/                 gerado pelo build, fora do repositório desde 01/01/2027: artifact.html (prévia) e barrada-site/ (hospedagem)
 ```
 
 ## Comandos
@@ -89,7 +90,8 @@ psql -d teste -f supabase/tests/mock-supabase.sql -f supabase/schema.sql -f supa
 
 ## Estado atual
 - Revisão comparativa com sete sites de escritórios em 06/11/2026: hero com o nome do advogado, Áreas sem hierarquia e em ordem alfabética, bloco "Como trabalho", seções claras (classe `.paper`), aviso contra golpes e mais assuntos no WhatsApp. Não adotar contadores de processos, prêmios, rankings ou "excelência" (Prov. 205/2021). **Versão aprovada pelo usuário em 06/11/2026.** Faltam dados do usuário para trajetória (formação) e horário de atendimento.
-- **Agenda online reativada a pedido do usuário em 09/11/2026** (`agendaAtiva: true`); estava suspensa desde 06/11/2026. Horários, valores e regras são configurados pelo usuário em `#admin`, não no código. A Política de Privacidade informa servidores nos Estados Unidos (região us-west-2).
+- **Agenda suspensa de novo em 01/01/2027, por decisão do usuário** (`agendaAtiva: false`), até a abertura. O banco real não tinha horários cadastrados (grade vazia), e quem entrava na agenda era mandado ao WhatsApp. Itens para reabrir, nesta ordem: (1) grade de horários e modalidade Cordeiro em `#admin`; (2) feriados de 2027 em bloqueios; (3) link do cartão; (4) teste completo com uma conta comum; (5) plano do Supabase que não pause o banco (D4); (6) `agendaAtiva: true`, build e revisão. O `#admin` continua acessível com a agenda suspensa.
+- Histórico: agenda reativada a pedido do usuário em 09/11/2026 (`agendaAtiva: true`); estava suspensa desde 06/11/2026. Horários, valores e regras são configurados pelo usuário em `#admin`, não no código. A Política de Privacidade informa servidores nos Estados Unidos (região us-west-2).
 - **Processo com advogado constituído (decisão do usuário em 09/11/2026):** não atende nem orienta; só avalia se o colega deixar o caso. A FAQ reflete isso. Na agenda e no WhatsApp, o assunto "Processo em andamento" exige a situação (lista: Defensoria, Juizado sem advogado, sem advogado constituído, renúncia, revogação, falecimento ou impedimento, processo encerrado, administrativo sem advogado; "tenho advogado atuando" bloqueia) e o número (CNJ com dígito verificador; protocolo livre no administrativo). Situação e número vão no campo `assunto` da reserva.
 - Histórico da suspensão: `build.py` oculta os elementos marcados com `data-agenda="on"` e mostra os marcados com `data-agenda="off"`; `#agenda` redireciona para `#whatsapp`. Para reativar: `agendaAtiva: true`, rodar o build e revisar o local nas modalidades. Os testes `e2e.py`, `axe_run.py` e `d2.py` exercitam a agenda: rodar contra um build com `agendaAtiva: true`.
 - **Banco real conectado em 09/11/2026** (projeto `wbarrada-adv`, plano Free, região us-west-2, SMTP próprio ligado), com a agenda ainda oculta. PIX, valor e política só para usuários identificados: privilégios por coluna no banco, e `getPublicData` escolhe as colunas conforme a sessão. Rotina `aplicar_retencao` agendada no pg_cron; os comprovantes vencidos entram em `comprovantes_a_excluir` e o painel do advogado os apaga. Login real em `#admin` confirmado; `profiles` validado no banco (só nome, CPF e telefone são editáveis pelo cliente); Site URL e Redirect URL corrigidas. `revoke`/`grant` de `bloqueios` aplicado no banco real em 18/11/2026: teste com a chave pública confirmou que o visitante não lê mais o motivo e continua lendo data e modalidade. `supabase/conferir-banco-real.sql` rodado no banco real em 18/11/2026: `false | 3 | false | false | true`, igual ao esperado (cadastro e bloqueios conferidos). Caminho do cliente testado no banco real em 09/11/2026 (reserva, valor e PIX após identificação, comprovante, confirmação no painel, limpeza pela fila), mas com a conta do advogado: falta repetir com uma conta comum. Antes de abrir ao público: decidir a região, criar a modalidade Cordeiro, trocar os endereços antigos.
@@ -130,6 +132,8 @@ psql -d teste -f supabase/tests/mock-supabase.sql -f supabase/schema.sql -f supa
 - **Fase 3 autorizada em 23/10/2026.** Itens Must 1–4 e 6–9 implementados. O item 5 (SMTP) é configuração no painel do Supabase. Pendente: nova rodada da Fase 4. Matriz de RLS conferida em 13/11/2026: 80 de 80 em Postgres 16 local (ver `docs/fase4-verificacao.md`).
 - Hospedagem atual: GitHub Pages com o domínio `https://wbarrada.adv.br/` (DNS no registro.br, modo avançado) via `.github/workflows/pages.yml` (CSP por `<meta>`). `_headers` continua sendo gerado para o Cloudflare Pages.
 - Itens Should de acessibilidade e SEO corrigidos em 05/11/2026, exceto `telephone` e `postalCode` no JSON-LD (dados pendentes). Indexação liberada pelo usuário em 06/11/2026: o build só adiciona `noindex` quando a agenda está ativa em modo demonstração (`supabaseUrl` vazio e `agendaAtiva: true`). Ao adotar domínio próprio, trocar `SITE_URL` em `build.py`.
+- **Bibliotecas no próprio site (01/01/2027):** `supabase-js` 2.117.2 (arquivo `dist/umd/supabase.js` do pacote do npm, integridade sha512 conferida com o registro) e `qrcodejs` 1.0.0 (repositório original davidshimjs/qrcodejs) ficam em `src/vendor/` e são copiados para `dist/barrada-site/vendor/`. A CSP passou a `script-src 'self'`, sem CDN. Para atualizar uma biblioteca: baixar a versão nova, conferir a integridade, trocar o arquivo e o nome em `build.py` (`SB_JS`, `QR_JS`). **Ao publicar, remover `https://cdnjs.cloudflare.com` e `https://cdn.jsdelivr.net` da regra "Cabecalhos de seguranca" da Cloudflare**, se ela estiver ativa (mais permissiva, ela não quebra o site, mas deixa de proteger).
+- `supabase/schema.sql` e `src/LEIA-ME.md` não são mais publicados no site (01/01/2027); o `robots.txt` deixou de citá-los.
 - O pacote de hospedagem usa fontes próprias (`src/fonts.css`, `src/assets/fonts/`), sem Google Fonts e sem `preload`, que atrasou o FCP nos testes com rede lenta simulada. O CSS é embutido no `index.html` e os scripts usam `defer`, para reduzir o FCP. `dist/artifact.html` ainda carrega do Google.
 
 ## Decisões do usuário (Fase 2, tomadas em 05/11/2026)
@@ -167,9 +171,10 @@ psql -d teste -f supabase/tests/mock-supabase.sql -f supabase/schema.sql -f supa
 - SEO: `robots.txt`, `sitemap.xml`, `canonical`, `og:image` absoluto em 1200 × 630, JSON-LD com `url`, `telephone`, `image` e `postalCode`, página 404.
 - LGPD:
   - registrar o consentimento com data e versão da política;
-  - CPF opcional;
-  - informar a região do Supabase e o uso do Google Fonts (ou eliminá-lo).
-- Bibliotecas de CDN com SRI ou cópias locais; testes incluídos no repositório e CI.
+  - ~~CPF opcional~~ — feito em 01/01/2027 por decisão do usuário (cadastro e "Meus dados" só conferem o CPF quando preenchido; o banco já aceitava vazio);
+  - ~~informar a região do Supabase e o uso do Google Fonts (ou eliminá-lo)~~ — feito (fontes próprias; política de 01/01/2027 cita os provedores, a transferência internacional e o direito de reclamar à ANPD).
+  - Política de 01/01/2027: confirmar qual inciso do art. 33 da LGPD ampara a transferência aos EUA (ex.: cláusulas contratuais dos provedores) `[VERIFICAR]`. Se a hospedagem for para a Cloudflare Pages, trocar "GitHub e Cloudflare" por "Cloudflare" no texto. **Antes de reabrir a agenda:** gravar o aceite da política com data e versão (coluna no banco).
+- ~~Bibliotecas de CDN com SRI ou cópias locais~~ — feito em 01/01/2027 (cópias em `src/vendor/`). Pendente: testes incluídos no repositório e CI.
 
 **Could**
 - Botões "×" com no mínimo 24 px.

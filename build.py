@@ -17,9 +17,13 @@ app = rd(os.path.join(SRC,'app.js'))
 fonts = '''<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">'''
-QR = '<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>'
+# Bibliotecas de terceiros guardadas no próprio site (src/vendor), sem CDN: nada de fora roda na página
+VENDOR=os.path.join(SRC,'vendor')
+QR_JS='qrcode-1.0.0.min.js'          # davidshimjs/qrcodejs 1.0.0 (MIT)
+SB_JS='supabase-2.117.2.js'          # @supabase/supabase-js 2.117.2, dist/umd (MIT); integridade conferida com o npm
+QR = '<script>' + rd(os.path.join(VENDOR,QR_JS)) + '</script>'
 # CSP comum: cabeçalho (_headers, Cloudflare Pages) e <meta> (GitHub Pages, que não aceita cabeçalhos próprios)
-CSP_BASE = ("default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; "
+CSP_BASE = ("default-src 'self'; script-src 'self'; "
   "style-src 'self' 'unsafe-inline'; font-src 'self'; "
   "img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; "
   "object-src 'none'; base-uri 'self'; form-action 'self'")
@@ -36,7 +40,7 @@ art = f"<title>Barrada Advocacia</title>\n{fonts}\n<style>{css}[hidden]{{display
 os.makedirs('dist', exist_ok=True)
 wr('dist/artifact.html', art)
 # 2) hosting package
-d='dist/barrada-site'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d+'/supabase')
+d='dist/barrada-site'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
 shutil.copy(LOGO, d+'/logo.png')
 shutil.copy(os.path.join(SRC,'assets','og-image.png'), d+'/og-image.png')
 shutil.copy(os.path.join(SRC,'assets','icon.png'), d+'/icon.png')
@@ -50,12 +54,12 @@ HOST_CSS = rd(os.path.join(SRC,'fonts.css')) + css
 shutil.copytree(os.path.join(SRC,'assets','fonts'), d+'/fonts')
 wr(d+'/app.js', app)
 shutil.copy(os.path.join(SRC,'config.js'), d+'/config.js')
-shutil.copy('supabase/schema.sql', d+'/supabase/schema.sql')
-shutil.copy(os.path.join(SRC,'LEIA-ME.md'), d+'/LEIA-ME.md')
+# schema.sql e LEIA-ME.md ficam só no repositório: não são publicados no site
+shutil.copytree(VENDOR, d+'/vendor')
 # Em modo demonstração, a barra de aviso já vem visível: revelá-la por JS deslocaria a página (CLS)
 HOST_BODY = body.replace('__LOGO__','logo.png')
 # A Cloudflare e o navegador guardam JS por horas: a versão no endereço garante o arquivo novo a cada publicação
-ASSET_V = hashlib.sha256((app + rd(os.path.join(SRC,'config.js'))).encode('utf-8')).hexdigest()[:10]
+ASSET_V = hashlib.sha256((app + rd(os.path.join(SRC,'config.js')) + rd(os.path.join(VENDOR,QR_JS)) + rd(os.path.join(VENDOR,SB_JS))).encode('utf-8')).hexdigest()[:10]
 if DEMO and AGENDA: HOST_BODY = HOST_BODY.replace('id="demoBar" aria-label="Aviso de demonstração" hidden>','id="demoBar" aria-label="Aviso de demonstração">')
 idx = f'''<!doctype html>
 <html lang="pt-BR">
@@ -88,8 +92,8 @@ idx = f'''<!doctype html>
 </head>
 <body>
 {HOST_BODY}
-{QR.replace('<script src','<script defer src')}
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
+<script defer src="vendor/{QR_JS}?v={ASSET_V}"></script>
+<script defer src="vendor/{SB_JS}?v={ASSET_V}"></script>
 <script defer src="config.js?v={ASSET_V}"></script>
 <script defer src="app.js?v={ASSET_V}"></script>
 </body>
@@ -97,7 +101,7 @@ idx = f'''<!doctype html>
 '''
 wr(d+'/index.html', idx)
 wr(d+'/_headers', HEADERS)
-wr(d+'/robots.txt', f'User-agent: *\nAllow: /\nDisallow: /supabase/\nDisallow: /LEIA-ME.md\nSitemap: {SITE_URL}sitemap.xml\n')
+wr(d+'/robots.txt', f'User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n')
 wr(d+'/sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{SITE_URL}</loc></url></urlset>\n')
 wr(d+'/404.html', f'''<!doctype html>
 <html lang="pt-BR">
