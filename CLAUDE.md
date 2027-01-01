@@ -39,6 +39,7 @@ src/                  fonte (editar aqui)
   config.js           Supabase URL/anon key, foto, data da política (vazio = modo demonstração)
   LEIA-ME.md          guia de instalação para o usuário final
   assets/logo.svg     logo vetorial (fonte); logo.png é gerado dele (940 × 345, fundo transparente)
+  vendor/             bibliotecas de terceiros guardadas no site (supabase-js 2.117.2 e qrcodejs 1.0.0, com licenças)
 supabase/
   schema.sql          tabelas, RLS, funções (criar/cancelar agendamento, anexar comprovante), bucket
   tests/              mock-supabase.sql + rls.sql (matriz de RLS por papel)
@@ -129,6 +130,8 @@ psql -d teste -f supabase/tests/mock-supabase.sql -f supabase/schema.sql -f supa
 - **Fase 3 autorizada em 23/10/2026.** Itens Must 1–4 e 6–9 implementados. O item 5 (SMTP) é configuração no painel do Supabase. Pendente: nova rodada da Fase 4. Matriz de RLS conferida em 13/11/2026: 80 de 80 em Postgres 16 local (ver `docs/fase4-verificacao.md`).
 - Hospedagem atual: GitHub Pages com o domínio `https://wbarrada.adv.br/` (DNS no registro.br, modo avançado) via `.github/workflows/pages.yml` (CSP por `<meta>`). `_headers` continua sendo gerado para o Cloudflare Pages.
 - Itens Should de acessibilidade e SEO corrigidos em 05/11/2026, exceto `telephone` e `postalCode` no JSON-LD (dados pendentes). Indexação liberada pelo usuário em 06/11/2026: o build só adiciona `noindex` quando a agenda está ativa em modo demonstração (`supabaseUrl` vazio e `agendaAtiva: true`). Ao adotar domínio próprio, trocar `SITE_URL` em `build.py`.
+- **Bibliotecas no próprio site (01/01/2027):** `supabase-js` 2.117.2 (arquivo `dist/umd/supabase.js` do pacote do npm, integridade sha512 conferida com o registro) e `qrcodejs` 1.0.0 (repositório original davidshimjs/qrcodejs) ficam em `src/vendor/` e são copiados para `dist/barrada-site/vendor/`. A CSP passou a `script-src 'self'`, sem CDN. Para atualizar uma biblioteca: baixar a versão nova, conferir a integridade, trocar o arquivo e o nome em `build.py` (`SB_JS`, `QR_JS`). **Ao publicar, remover `https://cdnjs.cloudflare.com` e `https://cdn.jsdelivr.net` da regra "Cabecalhos de seguranca" da Cloudflare**, se ela estiver ativa (mais permissiva, ela não quebra o site, mas deixa de proteger).
+- `supabase/schema.sql` e `src/LEIA-ME.md` não são mais publicados no site (01/01/2027); o `robots.txt` deixou de citá-los.
 - O pacote de hospedagem usa fontes próprias (`src/fonts.css`, `src/assets/fonts/`), sem Google Fonts e sem `preload`, que atrasou o FCP nos testes com rede lenta simulada. O CSS é embutido no `index.html` e os scripts usam `defer`, para reduzir o FCP. `dist/artifact.html` ainda carrega do Google.
 
 ## Decisões do usuário (Fase 2, tomadas em 05/11/2026)
@@ -168,7 +171,7 @@ psql -d teste -f supabase/tests/mock-supabase.sql -f supabase/schema.sql -f supa
   - registrar o consentimento com data e versão da política;
   - CPF opcional;
   - informar a região do Supabase e o uso do Google Fonts (ou eliminá-lo).
-- Bibliotecas de CDN com SRI ou cópias locais; testes incluídos no repositório e CI.
+- ~~Bibliotecas de CDN com SRI ou cópias locais~~ — feito em 01/01/2027 (cópias em `src/vendor/`). Pendente: testes incluídos no repositório e CI.
 
 **Could**
 - Botões "×" com no mínimo 24 px.
