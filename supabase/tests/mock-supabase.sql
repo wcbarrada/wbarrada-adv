@@ -8,3 +8,5 @@ create function storage.foldername(name text) returns text[] language sql as $$ 
 grant usage on schema public, auth to anon, authenticated;
 alter default privileges in schema public grant all on tables to anon, authenticated;
 alter default privileges in schema public grant all on sequences to anon, authenticated;
+-- Como no Supabase: funções novas do schema public também recebem EXECUTE para anon e authenticated
+alter default privileges in schema public grant execute on functions to anon, authenticated;

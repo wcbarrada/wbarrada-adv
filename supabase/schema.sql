@@ -480,3 +480,26 @@ grant execute on function public.bloqueios_motivos() to authenticated;
 --  insert into public.admins (user_id)
 --  select id from auth.users where email = 'wcbarrada.adv@gmail.com';
 -- =====================================================================
+
+-- >>> INICIO: execução das funções restrita a quem precisa (2027-01-01)
+-- O Postgres dá EXECUTE a PUBLIC em toda função nova, e o Supabase também a anon e authenticated.
+-- Visitante (anon) só precisa de horarios_ocupados, para ver os horários livres.
+revoke execute on function public.criar_agendamento(text, timestamptz, text, text, text, text) from public, anon;
+revoke execute on function public.cancelar_agendamento(uuid) from public, anon;
+revoke execute on function public.anexar_comprovante(uuid, text) from public, anon;
+revoke execute on function public.is_admin() from public, anon;
+grant  execute on function public.criar_agendamento(text, timestamptz, text, text, text, text) to authenticated;
+grant  execute on function public.cancelar_agendamento(uuid) to authenticated;
+grant  execute on function public.anexar_comprovante(uuid, text) to authenticated;
+grant  execute on function public.is_admin() to authenticated;
+-- Função de gatilho: roda pelo próprio gatilho, ninguém precisa chamá-la pela API
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+-- rls_auto_enable() é criada pelo Supabase (liga o RLS em tabela nova) e roda como gatilho de evento
+do $$
+begin
+  if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+             where n.nspname = 'public' and p.proname = 'rls_auto_enable') then
+    execute 'revoke execute on function public.rls_auto_enable() from public, anon, authenticated';
+  end if;
+end $$;
+-- <<< FIM: execução das funções restrita
