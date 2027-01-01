@@ -2,11 +2,12 @@ import base64, hashlib, os, re, shutil
 # Gera dist/artifact.html (prévia em arquivo único) e dist/barrada-site/ (pacote de hospedagem).
 # Uso: python3 build.py  (executar na raiz do projeto)
 ROOT=os.path.dirname(os.path.abspath(__file__)); os.chdir(ROOT)
-SRC='src'; LOGO=os.path.join(SRC,'assets','logo.png')
+SRC='src'; LOGO=os.path.join(SRC,'assets','logo-web.png')   # 360 px, 7 KB; o original em alta fica em assets/logo.png
 # Endereço público: trocar aqui ao adotar domínio próprio
 SITE_URL='https://wbarrada.adv.br/'
 WHATSAPP_TEL='+5522998285300'   # o mesmo do JSON-LD; o número do botão do site vem do banco (configuracoes.whatsapp)
 b64 = base64.b64encode(open(LOGO,'rb').read()).decode()
+b64wb = base64.b64encode(open(os.path.join(SRC,'assets','logo-wb.png'),'rb').read()).decode()
 rd = lambda p: open(p, encoding='utf-8').read()
 wr = lambda p, s: open(p, 'w', encoding='utf-8', newline='\n').write(s)
 css = rd(os.path.join(SRC,'styles.base.css')) + rd(os.path.join(SRC,'styles.app.css'))
@@ -37,12 +38,13 @@ HEADERS = f'''/*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
 '''
 # 1) artifact (demo)
-art = f"<title>Barrada Advocacia</title>\n{fonts}\n<style>{css}[hidden]{{display:none!important}}</style>\n{body.replace('__LOGO__','data:image/png;base64,'+b64)}\n{QR}\n<script>window.SITE_CONFIG={{}};</script>\n<script>{app}</script>\n"
+art = f"<title>Barrada Advocacia</title>\n{fonts}\n<style>{css}[hidden]{{display:none!important}}</style>\n{body.replace('__LOGO__','data:image/png;base64,'+b64).replace('__LOGOWB__','data:image/png;base64,'+b64wb)}\n{QR}\n<script>window.SITE_CONFIG={{}};</script>\n<script>{app}</script>\n"
 os.makedirs('dist', exist_ok=True)
 wr('dist/artifact.html', art)
 # 2) hosting package
 d='dist/barrada-site'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
 shutil.copy(LOGO, d+'/logo.png')
+shutil.copy(os.path.join(SRC,'assets','logo-wb.png'), d+'/logo-wb.png')
 shutil.copy(os.path.join(SRC,'assets','og-image.png'), d+'/og-image.png')
 shutil.copy(os.path.join(SRC,'assets','icon.png'), d+'/icon.png')
 shutil.copy(os.path.join(SRC,'assets','foto.jpg'), d+'/foto.jpg')
@@ -58,7 +60,7 @@ shutil.copy(os.path.join(SRC,'config.js'), d+'/config.js')
 # schema.sql e LEIA-ME.md ficam só no repositório: não são publicados no site
 shutil.copytree(VENDOR, d+'/vendor')
 # Em modo demonstração, a barra de aviso já vem visível: revelá-la por JS deslocaria a página (CLS)
-HOST_BODY = body.replace('__LOGO__','logo.png')
+HOST_BODY = body.replace('__LOGO__','logo.png').replace('__LOGOWB__','logo-wb.png')
 # A Cloudflare e o navegador guardam JS por horas: a versão no endereço garante o arquivo novo a cada publicação
 ASSET_V = hashlib.sha256((app + rd(os.path.join(SRC,'config.js')) + rd(os.path.join(VENDOR,QR_JS)) + rd(os.path.join(VENDOR,SB_JS))).encode('utf-8')).hexdigest()[:10]
 if DEMO and AGENDA: HOST_BODY = HOST_BODY.replace('id="demoBar" aria-label="Aviso de demonstração" hidden>','id="demoBar" aria-label="Aviso de demonstração">')
@@ -69,6 +71,8 @@ idx = f'''<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="{CSP_BASE}; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preload" href="fonts/public-sans-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/bodoni-moda-normal.woff2" as="font" type="font/woff2" crossorigin>
 <title>Wanderson Barrada · Advogado em Campos, Cordeiro e Cantagalo</title>
 {NOINDEX}<link rel="canonical" href="{SITE_URL}">
 <meta name="description" content="Wanderson Corrêa Barrada, advogado, OAB/RJ nº 164.135. Atuação nas vias administrativa e judicial, em Campos dos Goytacazes, Cordeiro e Cantagalo/RJ, presencial e por videochamada.">
@@ -115,6 +119,8 @@ wr(d+'/404.html', f'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="description" content="Página não encontrada no site de Wanderson Corrêa Barrada, advogado, OAB/RJ nº 164.135.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Página não encontrada · WBarrada Advogado</title>
 <link rel="icon" href="{SITE_URL}icon.png">
 <style>body{{margin:0;min-height:100vh;display:grid;place-content:center;gap:16px;padding:24px;background:#0e0d0b;color:#f2ebdb;font:1rem/1.5 system-ui,sans-serif;text-align:center}}h1{{margin:0;font:500 2rem Georgia,serif}}p{{margin:0;color:#aba38e}}a{{color:#e4c58e}}</style>
