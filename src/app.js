@@ -563,7 +563,7 @@ function authFormHTML(prefix, tab, opts={}){
     ${signup?`
     <div class="fgrid">
       <div class="field full"><label for="${prefix}-nome">Nome completo</label><input id="${prefix}-nome" autocomplete="name"></div>
-      <div class="field"><label for="${prefix}-cpf">CPF</label><input id="${prefix}-cpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" data-mask="cpf"></div>
+      <div class="field"><label for="${prefix}-cpf">CPF <span class="muted">(opcional)</span></label><input id="${prefix}-cpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" data-mask="cpf"></div>
       <div class="field"><label for="${prefix}-tel">WhatsApp</label><input id="${prefix}-tel" inputmode="tel" placeholder="(22) 90000-0000" maxlength="15" data-mask="tel"></div>
     </div>`:""}
     <div class="field"><label for="${prefix}-email">E-mail</label><input id="${prefix}-email" type="email" autocomplete="email"></div>
@@ -604,7 +604,8 @@ async function doAuth(prefix, mode){
   if(mode==="login"){ await API.sendCode({email}); AuthFlow[prefix]={email}; return {codeSent:true}; }
   const nome=v("nome"), cpf=v("cpf"), tel=v("tel");
   if(nome.split(/\s+/).length<2) throw new Error("Informe nome e sobrenome.");
-  if(!cpfOK(cpf)) throw new Error("CPF inválido. Confira os 11 dígitos.");
+  // CPF opcional (decisão do usuário em 01/01/2027): só é conferido quando preenchido
+  if(cpf && !cpfOK(cpf)) throw new Error("CPF inválido. Confira os 11 dígitos ou deixe o campo em branco.");
   if(tel.replace(/\D/g,"").length<10) throw new Error("Informe o WhatsApp com DDD.");
   const signup={nome,cpf,telefone:tel};
   await API.sendCode({email,signup}); AuthFlow[prefix]={email,signup};
@@ -753,7 +754,7 @@ const Client = {
     $("#clBody").innerHTML=`<form id="pfForm" class="auth-card" style="max-width:560px" novalidate>
       <div class="field"><label for="pf-nome">Nome completo</label><input id="pf-nome" value="${esc(u.nome)}"></div>
       <div class="fgrid">
-        <div class="field"><label for="pf-cpf">CPF</label><input id="pf-cpf" data-mask="cpf" maxlength="14" value="${esc(u.cpf)}"></div>
+        <div class="field"><label for="pf-cpf">CPF <span class="muted">(opcional)</span></label><input id="pf-cpf" data-mask="cpf" maxlength="14" value="${esc(u.cpf)}"></div>
         <div class="field"><label for="pf-tel">WhatsApp</label><input id="pf-tel" data-mask="tel" maxlength="15" value="${esc(u.telefone)}"></div>
       </div>
       <div class="field"><label for="pf-email">E-mail</label><input id="pf-email" value="${esc(u.email)}" disabled></div>
