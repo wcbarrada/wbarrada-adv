@@ -5,7 +5,7 @@ window.SITE_CONFIG = {
   supabaseUrl: "https://pgwgsniiwgvsghvlrlas.supabase.co",
   supabaseAnonKey: "sb_publishable_SfWxULLOdb0KqzhiGR6yZA_MbS9WmyB",   // chave pública (a segurança está nas regras do banco)
   foto: "foto.jpg",                   // ex.: "foto.jpg" (retrato 4:5, mínimo 800 x 1000 px, na mesma pasta)
-  privacidadeAtualizada: "09/11/2026",    // data exibida na Política de Privacidade
+  privacidadeAtualizada: "01/01/2027",    // data exibida na Política de Privacidade
   /* Prazos → assunto da agenda (aprovado em 22/11/2026).
      A chave é o título do prazo, igual ao da seção "Prazos que costumam passar despercebidos".
      O valor é uma opção do seletor "Assunto da consulta". */

@@ -171,7 +171,8 @@ psql -d teste -f supabase/tests/mock-supabase.sql -f supabase/schema.sql -f supa
 - LGPD:
   - registrar o consentimento com data e versão da política;
   - ~~CPF opcional~~ — feito em 01/01/2027 por decisão do usuário (cadastro e "Meus dados" só conferem o CPF quando preenchido; o banco já aceitava vazio);
-  - informar a região do Supabase e o uso do Google Fonts (ou eliminá-lo).
+  - ~~informar a região do Supabase e o uso do Google Fonts (ou eliminá-lo)~~ — feito (fontes próprias; política de 01/01/2027 cita os provedores, a transferência internacional e o direito de reclamar à ANPD).
+  - Política de 01/01/2027: confirmar qual inciso do art. 33 da LGPD ampara a transferência aos EUA (ex.: cláusulas contratuais dos provedores) `[VERIFICAR]`. Se a hospedagem for para a Cloudflare Pages, trocar "GitHub e Cloudflare" por "Cloudflare" no texto. **Antes de reabrir a agenda:** gravar o aceite da política com data e versão (coluna no banco).
 - ~~Bibliotecas de CDN com SRI ou cópias locais~~ — feito em 01/01/2027 (cópias em `src/vendor/`). Pendente: testes incluídos no repositório e CI.
 
 **Could**
