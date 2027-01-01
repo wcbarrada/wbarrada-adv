@@ -1023,7 +1023,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest(".pz-cta [data-a
   $("#year").textContent = todaySP().slice(0,4);
   // Sem data informada em config.js, a política não exibe "Última atualização"
   if(SITE.privacidadeAtualizada){ $("#privDate").textContent = SITE.privacidadeAtualizada; $("#privUpd").hidden = false; }
-  if(SITE.foto){ const ph=$("#portrait .portrait-ph"); const img=new Image(); img.alt="Wanderson Corrêa Barrada, advogado"; img.src=SITE.foto; img.onload=()=>ph.replaceWith(img); }
+  if(SITE.foto){ const ph=$("#portrait .portrait-ph"); if(ph){ const carrega=()=>{ const img=new Image(); img.alt="Wanderson Corrêa Barrada, advogado"; img.width=800; img.height=1000; img.decoding="async"; img.src=SITE.foto; img.onload=()=>ph.replaceWith(img); }; /* foto só carrega perto de aparecer na tela */ if("IntersectionObserver" in window){ const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); carrega(); } },{rootMargin:"400px"}); io.observe(ph); } else carrega(); } }
   try{
     await refreshPublic();
     prazosCTA();

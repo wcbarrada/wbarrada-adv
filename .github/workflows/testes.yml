@@ -1,0 +1,51 @@
+# Testes automáticos: rodam em cada pull request e em cada envio para main.
+# Um "X" vermelho no PR significa que algo quebrou; não publicar até corrigir.
+name: Testes do site
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Gerar o site
+        run: python build.py
+      - name: Conferir a sintaxe dos scripts
+        run: for f in src/app.js src/config.js dist/barrada-site/assuntos/assuntos.js; do node --check "$f"; done
+      - name: Conferir páginas (acessibilidade básica, links, SEO, Provimento 205)
+        run: python tests/verifica_site.py
+
+  banco:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Regras de acesso do banco (RLS e permissões)
+        run: |
+          psql -v ON_ERROR_STOP=1 -q -f supabase/tests/mock-supabase.sql
+          psql -v ON_ERROR_STOP=1 -q -f supabase/schema.sql
+          psql -q -f supabase/tests/rls.sql 2> saida.txt || true
+          echo "Passaram: $(grep -c 'PASSA|' saida.txt)  Falharam: $(grep -c 'FALHA|' saida.txt)"
+          grep 'FALHA|' saida.txt && exit 1
+          test "$(grep -c 'PASSA|' saida.txt)" -ge 88

@@ -2,7 +2,7 @@ import base64, hashlib, os, re, shutil
 # Gera dist/artifact.html (prévia em arquivo único) e dist/barrada-site/ (pacote de hospedagem).
 # Uso: python3 build.py  (executar na raiz do projeto)
 ROOT=os.path.dirname(os.path.abspath(__file__)); os.chdir(ROOT)
-SRC='src'; LOGO=os.path.join(SRC,'assets','logo.png')
+SRC='src'; LOGO=os.path.join(SRC,'assets','logo-web.png')   # 360 px, 7 KB; o original em alta fica em assets/logo.png
 # Endereço público: trocar aqui ao adotar domínio próprio
 SITE_URL='https://wbarrada.adv.br/'
 WHATSAPP_TEL='+5522998285300'   # o mesmo do JSON-LD; o número do botão do site vem do banco (configuracoes.whatsapp)
@@ -69,6 +69,8 @@ idx = f'''<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="{CSP_BASE}; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preload" href="fonts/public-sans-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/bodoni-moda-normal.woff2" as="font" type="font/woff2" crossorigin>
 <title>Wanderson Barrada · Advogado em Campos, Cordeiro e Cantagalo</title>
 {NOINDEX}<link rel="canonical" href="{SITE_URL}">
 <meta name="description" content="Wanderson Corrêa Barrada, advogado, OAB/RJ nº 164.135. Atuação nas vias administrativa e judicial, em Campos dos Goytacazes, Cordeiro e Cantagalo/RJ, presencial e por videochamada.">
@@ -115,6 +117,8 @@ wr(d+'/404.html', f'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="description" content="Página não encontrada no site de Wanderson Corrêa Barrada, advogado, OAB/RJ nº 164.135.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Página não encontrada · WBarrada Advogado</title>
 <link rel="icon" href="{SITE_URL}icon.png">
 <style>body{{margin:0;min-height:100vh;display:grid;place-content:center;gap:16px;padding:24px;background:#0e0d0b;color:#f2ebdb;font:1rem/1.5 system-ui,sans-serif;text-align:center}}h1{{margin:0;font:500 2rem Georgia,serif}}p{{margin:0;color:#aba38e}}a{{color:#e4c58e}}</style>
